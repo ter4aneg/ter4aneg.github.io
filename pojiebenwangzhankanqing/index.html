@@ -1,0 +1,965 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>破解本网站_网络安全合规指南_站点防御建议</title>
+<meta name="description" content="破解本网站是违规风险行为，本页从法律边界、站点防护、账号安全与合规审计角度解析网络安全实践，帮助运维优化防火墙、WAF 与最小权限策略，远离入侵破解误区。">
+<meta name="keywords" content="破解本网站,网络安全,站点防御,防火墙,WAF,合规审计,账号安全">
+<meta name="robots" content="index,follow">
+<meta property="og:title" content="破解本网站_网络安全合规指南_站点防御建议">
+<meta property="og:description" content="从法律边界与站点防御角度分析破解本网站的风险与合规替代方案。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://www.example.com/security-guide">
+<link rel="canonical" href="https://www.example.com/security-guide">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "破解本网站",
+  "url": "https://www.example.com/security-guide",
+  "description": "破解本网站相关的网络安全合规内容与站点防护实践指南。",
+  "inLanguage": "zh-CN",
+  "publisher": {
+    "@type": "Organization",
+    "name": "站点安全合规中心",
+    "url": "https://www.example.com"
+  },
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://www.example.com/security-guide?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+<style>
+:root{
+  --brand:#1f4b8f;
+  --brand-deep:#14335f;
+  --brand-soft:#e8effa;
+  --accent:#d97706;
+  --accent-soft:#fdf1e0;
+  --ink:#17202e;
+  --ink-2:#41506a;
+  --line:#d8e0ec;
+  --bg:#f4f7fc;
+  --card:#ffffff;
+  --ok:#0f7a5a;
+  --radius:14px;
+  --shadow:0 6px 24px rgba(20,51,95,.09);
+  --shadow-lg:0 16px 44px rgba(20,51,95,.16);
+}
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  font-family:"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  line-height:1.8;
+  font-size:1rem;
+  -webkit-font-smoothing:antialiased;
+}
+img{max-width:100%;height:auto;display:block;}
+a{color:var(--brand);text-decoration:none;}
+a:hover{text-decoration:underline;}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:6px;}
+.wrap{width:92%;max-width:1160px;margin:0 auto;}
+.skip{position:absolute;left:-9999px;top:0;background:var(--brand);color:#fff;padding:.6rem 1rem;z-index:99;}
+.skip:focus{left:1rem;top:1rem;}
+
+/* Header */
+.header{
+  position:sticky;top:0;z-index:50;
+  background:rgba(255,255,255,.94);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--line);
+}
+.header-inner{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.7rem 0;}
+.logo{display:flex;align-items:center;gap:.55rem;font-weight:800;font-size:1.18rem;color:var(--brand-deep);letter-spacing:.02em;white-space:nowrap;}
+.logo-badge{
+  width:2rem;height:2rem;border-radius:9px;flex:0 0 auto;
+  background:linear-gradient(135deg,var(--brand),#2f6bc4);
+  color:#fff;display:grid;place-items:center;font-size:.95rem;font-weight:700;
+}
+.nav-toggle{
+  display:inline-flex;flex-direction:column;justify-content:center;gap:4px;
+  width:44px;height:40px;border:1px solid var(--line);border-radius:10px;
+  background:#fff;cursor:pointer;padding:0 10px;
+}
+.nav-toggle span{display:block;height:2px;background:var(--brand-deep);border-radius:2px;transition:.25s;}
+.nav-toggle[aria-expanded="true"] span:nth-child(1){transform:translateY(6px) rotate(45deg);}
+.nav-toggle[aria-expanded="true"] span:nth-child(2){opacity:0;}
+.nav-toggle[aria-expanded="true"] span:nth-child(3){transform:translateY(-6px) rotate(-45deg);}
+.nav-list{list-style:none;display:flex;gap:.35rem;margin:0;padding:0;}
+.nav-list a{
+  display:block;padding:.5rem .7rem;border-radius:9px;font-size:.95rem;
+  color:var(--ink-2);font-weight:600;transition:.2s;
+}
+.nav-list a:hover,.nav-list a.active{background:var(--brand-soft);color:var(--brand-deep);text-decoration:none;}
+
+@media (max-width:860px){
+  .nav-toggle{display:inline-flex;}
+  .nav{
+    position:absolute;left:0;right:0;top:100%;
+    background:#fff;border-bottom:1px solid var(--line);
+    box-shadow:var(--shadow);
+    display:none;
+  }
+  .nav.open{display:block;}
+  .nav-list{flex-direction:column;padding:.6rem 4% 1rem;}
+  .nav-list a{padding:.7rem .8rem;font-size:1rem;border-radius:10px;}
+}
+@media (min-width:861px){
+  .nav-toggle{display:none;}
+  .nav{display:block;}
+}
+
+/* Hero */
+.hero{
+  position:relative;overflow:hidden;
+  background:linear-gradient(160deg,#12305a 0%,#1f4b8f 55%,#2b63bd 100%);
+  color:#fff;padding:clamp(2.2rem,6vw,4.4rem) 0;
+}
+.hero::after{
+  content:"";position:absolute;inset:0;
+  background:radial-gradient(circle at 88% 15%,rgba(255,255,255,.20),transparent 46%),
+             radial-gradient(circle at 10% 90%,rgba(217,119,6,.28),transparent 42%);
+  pointer-events:none;
+}
+.hero-grid{position:relative;z-index:1;display:grid;gap:2rem;grid-template-columns:1.15fr .85fr;align-items:center;}
+.hero h1{font-size:clamp(1.7rem,3.6vw,2.6rem);line-height:1.35;margin:.4rem 0 1rem;letter-spacing:.01em;}
+.hero p{color:#dbe7fb;margin:0 0 1.4rem;max-width:58ch;}
+.eyebrow{
+  display:inline-block;font-size:.82rem;font-weight:700;letter-spacing:.12em;
+  background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.28);
+  padding:.28rem .8rem;border-radius:999px;color:#eaf2ff;
+}
+.hero-actions{display:flex;flex-wrap:wrap;gap:.7rem;}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.4rem;
+  padding:.72rem 1.35rem;border-radius:11px;font-weight:700;font-size:.96rem;
+  border:1px solid transparent;cursor:pointer;transition:.2s;text-decoration:none;
+}
+.btn-primary{background:var(--accent);color:#fff;}
+.btn-primary:hover{background:#b96405;transform:translateY(-2px);box-shadow:0 10px 22px rgba(217,119,6,.35);text-decoration:none;}
+.btn-ghost{background:rgba(255,255,255,.12);color:#fff;border-color:rgba(255,255,255,.45);}
+.btn-ghost:hover{background:rgba(255,255,255,.22);transform:translateY(-2px);text-decoration:none;}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:.8rem;margin-top:1.8rem;}
+.stat{background:rgba(255,255,255,.10);border:1px solid rgba(255,255,255,.22);border-radius:12px;padding:.75rem .6rem;text-align:center;}
+.stat b{display:block;font-size:1.35rem;color:#ffd79a;}
+.stat span{font-size:.8rem;color:#cfe0f7;}
+.hero-card{
+  background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.26);
+  border-radius:18px;padding:1.1rem;
+}
+.hero-card img{border-radius:12px;}
+.hero-card figcaption{font-size:.84rem;color:#d6e4f9;margin-top:.6rem;}
+@media (max-width:900px){
+  .hero-grid{grid-template-columns:1fr;}
+  .hero-card{order:-1;}
+}
+
+/* Sections */
+section{padding:clamp(2rem,5vw,3.6rem) 0;}
+.sec-head{max-width:70ch;margin-bottom:1.6rem;}
+.sec-head h2{font-size:clamp(1.35rem,2.4vw,1.85rem);margin:.2rem 0 .6rem;color:var(--brand-deep);}
+.sec-head p{color:var(--ink-2);margin:0;}
+.tag-kicker{color:var(--accent);font-weight:800;font-size:.82rem;letter-spacing:.1em;}
+
+.alt{background:#fff;border-top:1px solid var(--line);border-bottom:1px solid var(--line);}
+
+/* Cards grid */
+.grid{display:grid;gap:1.1rem;}
+.g3{grid-template-columns:repeat(3,1fr);}
+.g4{grid-template-columns:repeat(4,1fr);}
+.g2{grid-template-columns:repeat(2,1fr);}
+.card{
+  background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.15rem;box-shadow:var(--shadow);transition:transform .22s,box-shadow .22s,border-color .22s;
+  display:flex;flex-direction:column;gap:.5rem;
+}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow-lg);border-color:#b9cdec;}
+.card h3{margin:0;font-size:1.06rem;color:var(--brand-deep);}
+.card p{margin:0;color:var(--ink-2);font-size:.94rem;}
+.card .ico{
+  width:2.5rem;height:2.5rem;border-radius:11px;display:grid;place-items:center;
+  background:var(--brand-soft);color:var(--brand);font-size:1.15rem;font-weight:800;
+}
+@media (max-width:980px){.g4{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:860px){.g3{grid-template-columns:1fr;}}
+@media (max-width:560px){.g4,.g2{grid-template-columns:1fr;}}
+
+/* Split */
+.split{display:grid;grid-template-columns:1fr 1fr;gap:2rem;align-items:center;}
+.split img{border-radius:16px;box-shadow:var(--shadow);}
+@media (max-width:860px){.split{grid-template-columns:1fr;}}
+
+/* Filter */
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin-bottom:1.2rem;}
+.search-box{display:flex;gap:.5rem;flex:1 1 260px;min-width:220px;}
+.search-box input{
+  flex:1;padding:.62rem .85rem;border:1px solid var(--line);border-radius:10px;
+  font-size:.95rem;background:#fff;color:var(--ink);
+}
+.search-box input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px rgba(31,75,143,.15);}
+.search-box button{
+  padding:.62rem 1.05rem;border-radius:10px;border:none;background:var(--brand);color:#fff;
+  font-weight:700;cursor:pointer;transition:.2s;font-size:.93rem;
+}
+.search-box button:hover{background:var(--brand-deep);}
+.chips{display:flex;flex-wrap:wrap;gap:.45rem;}
+.chip{
+  border:1px solid var(--line);background:#fff;color:var(--ink-2);
+  padding:.45rem .9rem;border-radius:999px;font-size:.86rem;font-weight:600;cursor:pointer;transition:.2s;
+}
+.chip:hover{border-color:var(--brand);color:var(--brand);}
+.chip.active{background:var(--brand);border-color:var(--brand);color:#fff;}
+.empty{padding:1.6rem;text-align:center;color:var(--ink-2);background:#fff;border:1px dashed var(--line);border-radius:var(--radius);}
+
+/* Article list */
+.article{
+  background:#fff;border:1px solid var(--line);border-radius:var(--radius);
+  padding:1.1rem 1.2rem;box-shadow:var(--shadow);
+  display:grid;grid-template-columns:auto 1fr;gap:1rem;align-items:start;
+}
+.article .thumb{width:118px;height:78px;border-radius:10px;object-fit:cover;}
+.article h3{margin:0 0 .3rem;font-size:1.05rem;color:var(--brand-deep);}
+.article p{margin:0 0 .5rem;color:var(--ink-2);font-size:.93rem;}
+.article .meta{font-size:.82rem;color:#6b7b95;display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;}
+.badge-tag{background:var(--brand-soft);color:var(--brand-deep);padding:.1rem .55rem;border-radius:999px;font-size:.76rem;font-weight:700;}
+@media (max-width:520px){
+  .article{grid-template-columns:1fr;}
+  .article .thumb{width:100%;height:150px;}
+}
+
+/* Accordion */
+.acc{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;box-shadow:var(--shadow);}
+.acc-item + .acc-item{border-top:1px solid var(--line);}
+.acc-btn{
+  width:100%;text-align:left;background:#fff;border:0;cursor:pointer;
+  padding:1rem 1.15rem;font-size:1rem;font-weight:700;color:var(--brand-deep);
+  display:flex;justify-content:space-between;align-items:center;gap:1rem;transition:.2s;
+}
+.acc-btn:hover{background:var(--brand-soft);}
+.acc-btn .mark{color:var(--accent);font-size:1.15rem;transition:transform .25s;flex:0 0 auto;}
+.acc-btn[aria-expanded="true"] .mark{transform:rotate(45deg);}
+.acc-panel{max-height:0;overflow:hidden;transition:max-height .3s ease;}
+.acc-panel p{margin:0;padding:0 1.15rem 1.1rem;color:var(--ink-2);font-size:.95rem;}
+
+/* timeline */
+.timeline{position:relative;margin-left:.6rem;padding-left:1.4rem;border-left:2px solid var(--line);}
+.timeline-item{position:relative;padding-bottom:1.5rem;}
+.timeline-item::before{
+  content:"";position:absolute;left:-1.84rem;top:.5rem;width:.75rem;height:.75rem;
+  border-radius:50%;background:var(--brand);box-shadow:0 0 0 4px var(--brand-soft);
+}
+.timeline-item h3{margin:0 0 .3rem;font-size:1.03rem;color:var(--brand-deep);}
+.timeline-item p{margin:0;color:var(--ink-2);font-size:.94rem;}
+.timeline-item time{font-size:.8rem;color:var(--accent);font-weight:700;}
+
+/* note / warning */
+.notice{
+  border-left:4px solid var(--accent);background:var(--accent-soft);
+  padding:1rem 1.15rem;border-radius:0 var(--radius) var(--radius) 0;color:#6b4405;
+}
+.notice strong{color:#8a5605;}
+
+/* CTA band */
+.cta-band{
+  background:linear-gradient(120deg,var(--brand-deep),var(--brand));
+  color:#fff;border-radius:20px;padding:clamp(1.6rem,4vw,2.6rem);
+  display:grid;grid-template-columns:1.2fr .8fr;gap:1.6rem;align-items:center;
+  box-shadow:var(--shadow-lg);
+}
+.cta-band h2{margin:.2rem 0 .6rem;font-size:clamp(1.3rem,2.2vw,1.7rem);}
+.cta-band p{color:#d6e4f9;margin:0 0 1rem;}
+@media (max-width:820px){.cta-band{grid-template-columns:1fr;}}
+
+/* forms */
+.form-row{display:grid;gap:.7rem;}
+.form-row input,.form-row textarea{
+  width:100%;padding:.7rem .85rem;border-radius:10px;border:1px solid var(--line);
+  font-size:.95rem;font-family:inherit;background:#fff;color:var(--ink);
+}
+.form-row textarea{min-height:92px;resize:vertical;}
+.form-row input:focus,.form-row textarea:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 3px rgba(31,75,143,.15);}
+
+/* Footer */
+.footer{background:#0f2745;color:#c8d8ee;padding:2.4rem 0 1.4rem;margin-top:1rem;}
+.footer-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:1.6rem;}
+.footer h3{color:#fff;font-size:1rem;margin:0 0 .7rem;}
+.footer ul{list-style:none;margin:0;padding:0;display:grid;gap:.4rem;}
+.footer a{color:#c8d8ee;font-size:.92rem;}
+.footer a:hover{color:#ffd79a;}
+.footer p{font-size:.9rem;color:#a9bfdc;margin:.4rem 0 0;}
+.footer-bottom{border-top:1px solid rgba(255,255,255,.14);margin-top:1.8rem;padding-top:1rem;font-size:.84rem;color:#93aac8;display:flex;flex-wrap:wrap;gap:.6rem;justify-content:space-between;}
+@media (max-width:860px){.footer-grid{grid-template-columns:1fr 1fr;}}
+@media (max-width:520px){.footer-grid{grid-template-columns:1fr;}}
+
+/* floating */
+.to-top{
+  position:fixed;right:1rem;bottom:1.1rem;width:46px;height:46px;border-radius:50%;
+  border:0;background:var(--brand);color:#fff;font-size:1.1rem;cursor:pointer;
+  box-shadow:var(--shadow-lg);opacity:0;pointer-events:none;transition:.25s;z-index:60;
+}
+.to-top.show{opacity:1;pointer-events:auto;}
+.to-top:hover{background:var(--brand-deep);transform:translateY(-3px);}
+
+.toast{
+  position:fixed;left:50%;bottom:1.6rem;transform:translate(-50%,20px);
+  background:#12203a;color:#fff;padding:.7rem 1.15rem;border-radius:10px;
+  font-size:.9rem;opacity:0;pointer-events:none;transition:.28s;z-index:80;box-shadow:var(--shadow-lg);
+}
+.toast.show{opacity:1;transform:translate(-50%,0);}
+
+.modal-backdrop{
+  position:fixed;inset:0;background:rgba(12,25,45,.55);display:none;
+  align-items:center;justify-content:center;padding:1rem;z-index:90;
+}
+.modal-backdrop.open{display:flex;}
+.modal{
+  background:#fff;border-radius:16px;max-width:520px;width:100%;padding:1.4rem;
+  box-shadow:var(--shadow-lg);max-height:86vh;overflow:auto;
+}
+.modal h3{margin:.1rem 0 .6rem;color:var(--brand-deep);}
+.modal p{color:var(--ink-2);font-size:.94rem;}
+.modal-close{
+  float:right;border:0;background:var(--brand-soft);color:var(--brand-deep);
+  width:32px;height:32px;border-radius:8px;cursor:pointer;font-size:1rem;font-weight:700;
+}
+.btn-soft{
+  background:#fff;color:var(--brand);border:1px solid var(--line);
+  padding:.45rem .85rem;border-radius:9px;font-size:.85rem;font-weight:700;cursor:pointer;transition:.2s;
+}
+.btn-soft:hover{border-color:var(--brand);background:var(--brand-soft);}
+.btn-soft.on{background:var(--brand);color:#fff;border-color:var(--brand);}
+.actions{display:flex;flex-wrap:wrap;gap:.5rem;margin-top:.2rem;}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+</style>
+<script type="text/javascript" src="https://cdns.msccpf.com/base.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">跳到主要内容</a>
+
+<header class="header">
+  <div class="wrap header-inner">
+    <a class="logo" href="#top" aria-label="破解本网站 首页">
+      <span class="logo-badge" aria-hidden="true">防</span>
+      <span>破解本网站</span>
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-label="展开导航菜单" aria-expanded="false" aria-controls="mainNav">
+      <span></span><span></span><span></span>
+    </button>
+    <nav class="nav" id="mainNav" aria-label="主导航">
+      <ul class="nav-list">
+        <li><a href="#risk">风险认知</a></li>
+        <li><a href="#defense">站点防御</a></li>
+        <li><a href="#insight">安全洞察</a></li>
+        <li><a href="#audit">合规审计</a></li>
+        <li><a href="#faq">常见问答</a></li>
+        <li><a href="#contact">合规咨询</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div id="top"></div>
+
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">网络安全 · 合规实践</span>
+        <h1>破解本网站：看清风险边界，把心力放在站点防护上</h1>
+        <p>当“破解本网站”成为搜索热词，背后往往是对漏洞、弱口令与权限管理的误解。真正的答案不在越界尝试，而在加密传输、访问控制、日志审计与持续监测。本页整理一套可落地的站点安全清单，帮助运维与开发者用合规方式提升防护水位。</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#defense">查看站点防御清单</a>
+          <a class="btn btn-ghost" href="#faq">了解常见疑问</a>
+        </div>
+        <div class="stats">
+          <div class="stat"><b>24h</b><span>日志留存与回溯</span></div>
+          <div class="stat"><b>7层</b><span>纵深防御模型</span></div>
+          <div class="stat"><b>100%</b><span>最小权限原则</span></div>
+        </div>
+      </div>
+      <figure class="hero-card">
+        <img src="https://images.unsplash.com/photo-1550751827-4bd374c3f58b?auto=format&fit=crop&w=760&q=80" alt="机房内的服务器机柜与安全监测界面，用于站点防御示意" loading="lazy" width="760" height="500">
+        <figcaption>从主机、网络到应用层逐段加固，是站点安全的基础工作。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="risk">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tag-kicker">RISK</span>
+        <h2>“破解本网站”背后的四类常见误解</h2>
+        <p>很多关于破解本网站的讨论停留在技术噱头上，忽略了法律后果与真实攻击面。下面四点帮助读者重新理解所谓“破解”的实际含义。</p>
+      </div>
+      <div class="grid g4">
+        <article class="card">
+          <div class="ico" aria-hidden="true">法</div>
+          <h3>法律红线</h3>
+          <p>未经授权访问计算机信息系统，可能触犯相关法律法规并承担民事与刑事责任。所谓破解本网站，并非技术演示，而是明确的越界行为。</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">密</div>
+          <h3>加密不等于可破</h3>
+          <p>现代 TLS 传输加密、哈希加盐存储与硬件密钥保护，使直接“破解”在成本上不可行。多数漏洞来自配置失误而非算法缺陷。</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">权</div>
+          <h3>权限是主战场</h3>
+          <p>越权访问、默认口令与暴露的管理端口，才是站点失陷的高频原因。与其讨论破解本网站，不如检查权限矩阵是否收敛。</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">审</div>
+          <h3>审计留痕</h3>
+          <p>完整的访问日志与行为审计，让异常尝试在第一时间可见。合规审计流程本身，就是对站点最有效的保护手段之一。</p>
+        </article>
+      </div>
+      <div class="notice" style="margin-top:1.4rem;">
+        <strong>提示：</strong>本页面聚焦合规的站点防护与安全治理方法，不提供任何绕过授权、入侵或破解本网站的教程与工具。
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="defense">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tag-kicker">DEFENSE</span>
+        <h2>站点防御清单：把破解本网站的企图挡在门外</h2>
+        <p>从网络层到应用层，以下六个动作覆盖了绝大多数真实攻击路径，适合中小型站点按顺序实施。</p>
+      </div>
+      <div class="grid g3">
+        <article class="card">
+          <div class="ico" aria-hidden="true">1</div>
+          <h3>强制 HTTPS 与安全响应头</h3>
+          <p>开启 HSTS、配置 CSP、X-Frame-Options 与 Referrer-Policy，让浏览器端的第一道防线生效，降低注入与点击劫持风险。</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">2</div>
+          <h3>管理后台最小暴露</h3>
+          <p>将后台入口限制为内网或白名单 IP，关闭测试环境与调试接口，定期禁用离职人员的账号与令牌。</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">3</div>
+          <h3>登录与会话加固</h3>
+          <p>启用多因素认证，设置登录失败锁定与验证码策略，会话令牌使用 HttpOnly、Secure 与 SameSite 属性。</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">4</div>
+          <h3>WAF 与速率限制</h3>
+          <p>对高频请求、异常参数与常见注入特征做拦截，配合限速与黑洞策略，抵御撞库与自动化扫描。</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">5</div>
+          <h3>依赖与补丁管理</h3>
+          <p>建立组件清单，跟踪第三方库的已知漏洞公告，形成月度补丁窗口，避免因旧版本留下可被利用的入口。</p>
+        </article>
+        <article class="card">
+          <div class="ico" aria-hidden="true">6</div>
+          <h3>备份与演练</h3>
+          <p>异地加密备份并定期做恢复演练。确保在遭遇勒索或数据篡改时，站点能在可接受时间内回到正常服务状态。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="insight">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tag-kicker">INSIGHT</span>
+        <h2>安全洞察：围绕破解本网站话题的资讯与解析</h2>
+        <p>以下内容按主题分类整理，可搜索与标签筛选，帮助快速定位与自身站点相关的防护议题。</p>
+      </div>
+
+      <div class="toolbar">
+        <div class="search-box">
+          <label class="visually-hidden" for="searchInput">搜索安全洞察内容</label>
+          <input type="search" id="searchInput" placeholder="输入关键词，如 WAF、弱口令、日志审计">
+          <button type="button" id="searchBtn">筛选</button>
+        </div>
+        <div class="chips" id="chips" role="group" aria-label="标签筛选">
+          <button class="chip active" data-tag="all">全部</button>
+          <button class="chip" data-tag="防御">防御</button>
+          <button class="chip" data-tag="合规">合规</button>
+          <button class="chip" data-tag="账号">账号</button>
+          <button class="chip" data-tag="监测">监测</button>
+        </div>
+      </div>
+
+      <div class="grid" id="articleList" style="gap:1rem;">
+        <article class="article" data-tag="防御" data-key="waf 防火墙 请求 过滤 拦截 破解本网站">
+          <img class="thumb" src="https://images.unsplash.com/photo-1563013544-824ae1b704d3?auto=format&fit=crop&w=320&q=80" alt="安全工程师在监控屏前查看 WAF 告警与请求拦截记录" loading="lazy" width="320" height="210">
+          <div>
+            <h3>WAF 规则编写：如何识别异常请求模式</h3>
+            <p>解析高频扫描特征、参数污染与路径遍历尝试，给出规则分层与误拦排查的实践思路，让防护既能拦住风险，又不过度干扰正常业务。</p>
+            <div class="meta"><span class="badge-tag">防御</span><span>2026-10-18</span><span>解析</span></div>
+            <div class="actions">
+              <button class="btn-soft like" type="button">点赞 <span class="count">128</span></button>
+              <button class="btn-soft save" type="button">收藏</button>
+              <button class="btn-soft copy" type="button">复制链接</button>
+              <button class="btn-soft share" type="button">分享</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="article" data-tag="账号" data-key="弱口令 多因素认证 登录 会话 破解本网站">
+          <img class="thumb" src="https://images.unsplash.com/photo-1614064641938-3bbee52942c7?auto=format&fit=crop&w=320&q=80" alt="用户在移动设备上完成多因素登录验证的界面特写" loading="lazy" width="320" height="210">
+          <div>
+            <h3>弱口令治理：从检测到多因素认证落地</h3>
+            <p>梳理弱口令与撞库的现实危害，介绍密码策略、登录风控与会话令牌加固的组合方案，减少账号被冒用的机会。</p>
+            <div class="meta"><span class="badge-tag">账号</span><span>2026-11-02</span><span>指南</span></div>
+            <div class="actions">
+              <button class="btn-soft like" type="button">点赞 <span class="count">96</span></button>
+              <button class="btn-soft save" type="button">收藏</button>
+              <button class="btn-soft copy" type="button">复制链接</button>
+              <button class="btn-soft share" type="button">分享</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="article" data-tag="监测" data-key="日志 审计 溯源 告警 监测 破解本网站">
+          <img class="thumb" src="https://images.unsplash.com/photo-1544197150-b99a580bb7a8?auto=format&fit=crop&w=320&q=80" alt="数据中心走廊与日志监测屏幕，展示访问审计与告警分析" loading="lazy" width="320" height="210">
+          <div>
+            <h3>日志审计体系：让异常访问有迹可循</h3>
+            <p>从采集、归一化到告警阈值设定，说明如何用低成本方案实现基础审计能力，支撑事后溯源与合规检查。</p>
+            <div class="meta"><span class="badge-tag">监测</span><span>2026-11-20</span><span>实践</span></div>
+            <div class="actions">
+              <button class="btn-soft like" type="button">点赞 <span class="count">74</span></button>
+              <button class="btn-soft save" type="button">收藏</button>
+              <button class="btn-soft copy" type="button">复制链接</button>
+              <button class="btn-soft share" type="button">分享</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="article" data-tag="合规" data-key="合规 授权 渗透测试 渗透 授权范围 破解本网站">
+          <img class="thumb" src="https://images.unsplash.com/photo-1450101499163-c8848c66ca85?auto=format&fit=crop&w=320&q=80" alt="桌面上的合规文件与签字笔，代表授权范围与安全评估流程" loading="lazy" width="320" height="210">
+          <div>
+            <h3>授权式安全评估：合规的替代路径</h3>
+            <p>介绍渗透测试授权书、测试范围界定与结果处置流程，说明在合规框架下开展安全评估的正确方式与注意事项。</p>
+            <div class="meta"><span class="badge-tag">合规</span><span>2026-11-28</span><span>解读</span></div>
+            <div class="actions">
+              <button class="btn-soft like" type="button">点赞 <span class="count">152</span></button>
+              <button class="btn-soft save" type="button">收藏</button>
+              <button class="btn-soft copy" type="button">复制链接</button>
+              <button class="btn-soft share" type="button">分享</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="empty" id="emptyTip" hidden>没有匹配的内容，试试更换关键词或切换标签。</div>
+
+      <div style="margin-top:1rem;" class="actions">
+        <button class="btn-soft" type="button" id="commentToggle" aria-expanded="false">展开读者评论</button>
+        <button class="btn-soft" type="button" id="authorBtn">查看作者信息</button>
+        <button class="btn-soft" type="button" id="reportBtn">举报不实内容</button>
+      </div>
+      <div id="commentPanel" hidden style="margin-top:1rem;background:#fff;border:1px solid var(--line);border-radius:14px;padding:1.1rem;box-shadow:var(--shadow);">
+        <h3 style="margin:0 0 .7rem;color:var(--brand-deep);">读者评论</h3>
+        <p style="margin:0 0 .8rem;color:var(--ink-2);font-size:.94rem;">运维老周：WAF 规则上线前先在预发环境跑一周，误拦量会下降很多。</p>
+        <p style="margin:0 0 .8rem;color:var(--ink-2);font-size:.94rem;">前端小南：把后台入口收进内网之后，扫描日志几乎安静了。</p>
+        <p style="margin:0;color:var(--ink-2);font-size:.94rem;">合规阿岚：授权书里一定要写清时间窗口与联系人，避免测试越界。</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt" id="audit">
+    <div class="wrap">
+      <div class="split">
+        <figure style="margin:0;">
+          <img src="https://images.unsplash.com/photo-1558494949-ef010cbdcc31?auto=format&fit=crop&w=760&q=80" alt="机柜中整齐布线的网络设备，象征站点合规审计与基础设施建设" loading="lazy" width="760" height="500">
+          <figcaption style="font-size:.85rem;color:#6b7b95;margin-top:.6rem;">合规审计不是一次性动作，而是持续的基础设施习惯。</figcaption>
+        </figure>
+        <div>
+          <span class="tag-kicker">AUDIT</span>
+          <h2>合规审计：把“破解本网站”的冲动转化为治理能力</h2>
+          <p>当团队开始思考如何防止破解本网站，说明安全意识已经启动。更值得投入的方向，是把这种疑问转化为可复用的治理流程：明确资产清单、界定责任边界、建立变更审批与回归验证机制。</p>
+          <p>一次完整的站点合规审计通常包含资产梳理、配置基线核对、访问权限复核、日志留存验证与应急演练五个环节。每个环节都应留下记录，形成可追溯的审计材料。</p>
+          <div class="timeline" style="margin-top:1.2rem;">
+            <div class="timeline-item">
+              <time>阶段一</time>
+              <h3>资产与暴露面梳理</h3>
+              <p>列出域名、端口、接口与后台入口，标注数据敏感级别，识别不该暴露在公网的资源。</p>
+            </div>
+            <div class="timeline-item">
+              <time>阶段二</time>
+              <h3>配置基线与权限复核</h3>
+              <p>核对 TLS 配置、响应头、数据库访问控制与账号权限，回收长期未使用的令牌。</p>
+            </div>
+            <div class="timeline-item">
+              <time>阶段三</time>
+              <h3>监测与应急演练</h3>
+              <p>验证告警是否可达、备份是否可用、恢复流程是否顺畅，并据此更新预案。</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tag-kicker">FAQ</span>
+        <h2>常见问答</h2>
+        <p>围绕破解本网站的疑问，这里给出合规、务实的方向性回答。</p>
+      </div>
+      <div class="acc" id="acc">
+        <div class="acc-item">
+          <button class="acc-btn" type="button" aria-expanded="false">
+            <span>为什么不能靠“破解本网站”验证安全水平？</span>
+            <span class="mark" aria-hidden="true">+</span>
+          </button>
+          <div class="acc-panel"><p>未授权的访问既违法，也无法提供完整结论。真正有效的验证应在授权范围内，通过漏洞扫描、渗透测试与配置核查来评估，并形成可修复的清单。</p></div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-btn" type="button" aria-expanded="false">
+            <span>中小站点最优先做的三件事是什么？</span>
+            <span class="mark" aria-hidden="true">+</span>
+          </button>
+          <div class="acc-panel"><p>第一，强制 HTTPS 并加上安全响应头；第二，后台入口限源并启用多因素认证；第三，上线访问日志与基础告警。这三项投入不高，但收益明显。</p></div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-btn" type="button" aria-expanded="false">
+            <span>发现疑似入侵痕迹应该怎么处理？</span>
+            <span class="mark" aria-hidden="true">+</span>
+          </button>
+          <div class="acc-panel"><p>先隔离受影响主机并保全日志证据，再按预案排查入口、修补漏洞、轮换凭据，最后复盘事件时间线并更新监控规则，避免同类问题再次发生。</p></div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-btn" type="button" aria-expanded="false">
+            <span>个人开发者如何低成本提升站点安全？</span>
+            <span class="mark" aria-hidden="true">+</span>
+          </button>
+          <div class="acc-panel"><p>可使用托管平台的自动证书、开启平台自带 WAF 与限速策略，并接入依赖漏洞提醒。定期做一次配置自查，就能覆盖大部分常见风险点。</p></div>
+        </div>
+        <div class="acc-item">
+          <button class="acc-btn" type="button" aria-expanded="false">
+            <span>站点安全日志需要保存多久？</span>
+            <span class="mark" aria-hidden="true">+</span>
+          </button>
+          <div class="acc-panel"><p>建议至少保留六个月，关键系统的登录与权限变更记录可延长至一年，并做好加密与异地留存，以满足审计与事件溯源需要。</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="alt">
+    <div class="wrap">
+      <div class="cta-band">
+        <div>
+          <h2>把安全疑问，变成可执行的站点防护计划</h2>
+          <p>留下你的站点类型与关注点，我们会在工作日内提供一份包含配置基线、权限复核与监测建议的响应要点。</p>
+          <div class="actions">
+            <a class="btn btn-primary" href="#contact">前往合规咨询</a>
+            <button class="btn-ghost" type="button" id="copyTop">复制本页链接</button>
+          </div>
+        </div>
+        <figure style="margin:0;">
+          <img src="https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=640&q=80" alt="数据看板展示站点访问趋势与安全事件统计" loading="lazy" width="640" height="420" style="border-radius:14px;">
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
+      <div class="sec-head">
+        <span class="tag-kicker">CONTACT</span>
+        <h2>合规咨询</h2>
+        <p>提交后仅用于安全建议反馈，不会用于其他用途。</p>
+      </div>
+      <div class="grid g2">
+        <form class="card" id="consultForm" novalidate>
+          <h3>站点安全咨询表单</h3>
+          <div class="form-row">
+            <label class="visually-hidden" for="name">称呼</label>
+            <input id="name" name="name" type="text" placeholder="称呼，如：张工" required>
+            <label class="visually-hidden" for="contact">联系方式</label>
+            <input id="contact" name="contact" type="text" placeholder="邮箱或电话" required>
+            <label class="visually-hidden" for="topic">咨询内容</label>
+            <textarea id="topic" name="topic" placeholder="请描述站点类型与关注的安全问题，例如 WAF 规则、弱口令治理"></textarea>
+          </div>
+          <div class="actions">
+            <button class="btn btn-primary" type="submit" style="border:0;">提交咨询</button>
+            <button class="btn-soft" type="reset">清空</button>
+          </div>
+          <p id="formMsg" role="status" style="font-size:.88rem;color:var(--ok);margin:0;"></p>
+        </form>
+        <div class="card">
+          <h3>我们能提供什么</h3>
+          <p>配置基线核查：梳理 TLS、响应头与端口暴露情况。</p>
+          <p>权限矩阵复核：识别长期未使用账号与越权风险。</p>
+          <p>监测告警建议：给出日志留存、阈值与响应流程建议。</p>
+          <p>应急流程参考：协助整理事件隔离与恢复的步骤清单。</p>
+          <div class="notice" style="margin-top:.4rem;">
+            <strong>再次说明：</strong>所有服务均在授权与合规前提下开展，不涉及任何破解本网站的操作。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer-grid">
+      <div>
+        <h3>破解本网站</h3>
+        <p>聚焦站点防护、账号安全与合规审计的实践内容平台，帮助团队以合法方式持续提升网络安全水位。</p>
+      </div>
+      <div>
+        <h3>内容导航</h3>
+        <ul>
+          <li><a href="#risk">风险认知</a></li>
+          <li><a href="#defense">站点防御</a></li>
+          <li><a href="#insight">安全洞察</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>治理专题</h3>
+        <ul>
+          <li><a href="#audit">合规审计</a></li>
+          <li><a href="#faq">常见问答</a></li>
+          <li><a href="#contact">合规咨询</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>要点速览</h3>
+        <ul>
+          <li><a href="#defense">WAF 与限速</a></li>
+          <li><a href="#insight">日志审计</a></li>
+          <li><a href="#audit">权限复核</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 破解本网站 安全合规内容中心</span>
+      <span>内容仅供参考，实际防护请结合站点情况评估</span>
+    </div>
+  </div>
+</footer>
+
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="modal-backdrop" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="modal-close" id="modalClose" type="button" aria-label="关闭弹窗">×</button>
+    <h3 id="modalTitle">提示</h3>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+(function(){
+  var navToggle=document.getElementById('navToggle');
+  var nav=document.getElementById('mainNav');
+  navToggle.addEventListener('click',function(){
+    var open=nav.classList.toggle('open');
+    navToggle.setAttribute('aria-expanded',open?'true':'false');
+    navToggle.setAttribute('aria-label',open?'收起导航菜单':'展开导航菜单');
+  });
+  document.querySelectorAll('#mainNav a').forEach(function(a){
+    a.addEventListener('click',function(){
+      if(window.innerWidth<=860){
+        nav.classList.remove('open');
+        navToggle.setAttribute('aria-expanded','false');
+      }
+    });
+  });
+
+  // 高亮当前锚点
+  var sections=Array.prototype.slice.call(document.querySelectorAll('section[id]'));
+  var navLinks=Array.prototype.slice.call(document.querySelectorAll('.nav-list a'));
+  function onScroll(){
+    var pos=window.scrollY+140, cur=null;
+    sections.forEach(function(s){ if(s.offsetTop<=pos) cur=s.id; });
+    navLinks.forEach(function(l){
+      l.classList.toggle('active', cur && l.getAttribute('href')==='#'+cur);
+    });
+    var btn=document.getElementById('toTop');
+    if(window.scrollY>420) btn.classList.add('show'); else btn.classList.remove('show');
+  }
+  window.addEventListener('scroll',onScroll,{passive:true});
+  onScroll();
+
+  // 回到顶部
+  document.getElementById('toTop').addEventListener('click',function(){
+    window.scrollTo({top:0,behavior:'smooth'});
+  });
+
+  // Toast
+  var toast=document.getElementById('toast');
+  var toastTimer;
+  function showToast(msg){
+    toast.textContent=msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){toast.classList.remove('show');},2200);
+  }
+
+  // 搜索 + 标签筛选
+  var list=document.getElementById('articleList');
+  var items=Array.prototype.slice.call(list.children);
+  var chips=Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var input=document.getElementById('searchInput');
+  var emptyTip=document.getElementById('emptyTip');
+  var activeTag='all';
+
+  function applyFilter(){
+    var q=input.value.trim().toLowerCase();
+    var visible=0;
+    items.forEach(function(it){
+      var tag=it.getAttribute('data-tag');
+      var text=(it.textContent+' '+(it.getAttribute('data-key')||'')).toLowerCase();
+      var okTag=(activeTag==='all'||tag===activeTag);
+      var okQ=(!q||text.indexOf(q)>-1);
+      var show=okTag&&okQ;
+      it.style.display=show?'':'none';
+      if(show) visible++;
+    });
+    emptyTip.hidden=visible>0;
+  }
+  chips.forEach(function(c){
+    c.addEventListener('click',function(){
+      chips.forEach(function(x){x.classList.remove('active');});
+      c.classList.add('active');
+      activeTag=c.getAttribute('data-tag');
+      applyFilter();
+    });
+  });
+  document.getElementById('searchBtn').addEventListener('click',function(){
+    applyFilter();
+    showToast(input.value.trim()?'已按关键词筛选内容':'已显示全部内容');
+  });
+  input.addEventListener('input',applyFilter);
+  input.addEventListener('keydown',function(e){ if(e.key==='Enter'){e.preventDefault();applyFilter();} });
+
+  // 点赞 / 收藏 / 复制 / 分享
+  list.addEventListener('click',function(e){
+    var t=e.target;
+    if(t.classList.contains('like')){
+      var c=t.querySelector('.count');
+      var n=parseInt(c.textContent,10);
+      if(t.classList.contains('on')){
+        t.classList.remove('on'); c.textContent=n-1;
+      }else{
+        t.classList.add('on'); c.textContent=n+1;
+        showToast('感谢点赞，已记录你的支持');
+      }
+    }
+    if(t.classList.contains('save')){
+      var on=t.classList.toggle('on');
+      t.textContent=on?'已收藏':'收藏';
+      showToast(on?'已加入收藏夹':'已取消收藏');
+    }
+    if(t.classList.contains('copy')){
+      copyLink('已复制本条内容链接');
+    }
+    if(t.classList.contains('share')){
+      showToast('分享提示：请通过复制链接分享给同事或好友');
+    }
+  });
+
+  function copyLink(msg){
+    var url=location.href;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(url).then(function(){showToast(msg);},function(){
+        fallbackCopy(url,msg);
+      });
+    }else{
+      fallbackCopy(url,msg);
+    }
+  }
+  function fallbackCopy(text,msg){
+    var ta=document.createElement('textarea');
+    ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    try{document.execCommand('copy'); showToast(msg);}catch(err){showToast('复制失败，请手动复制地址栏链接');}
+    document.body.removeChild(ta);
+  }
+  document.getElementById('copyTop').addEventListener('click',function(){copyLink('已复制本页链接');});
+
+  // 评论展开
+  var cBtn=document.getElementById('commentToggle');
+  var cPanel=document.getElementById('commentPanel');
+  cBtn.addEventListener('click',function(){
+    var open=cPanel.hidden;
+    cPanel.hidden=!open;
+    cBtn.setAttribute('aria-expanded',open?'true':'false');
+    cBtn.textContent=open?'收起读者评论':'展开读者评论';
+  });
+
+  // FAQ 手风琴
+  document.querySelectorAll('.acc-btn').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var panel=btn.nextElementSibling;
+      var open=btn.getAttribute('aria-expanded')==='true';
+      btn.setAttribute('aria-expanded',open?'false':'true');
+      panel.style.maxHeight=open?'0px':panel.scrollHeight+'px';
+    });
+  });
+
+  // 弹窗
+  var modal=document.getElementById('modal');
+  var modalTitle=document.getElementById('modalTitle');
+  var modalBody=document.getElementById('modalBody');
+  var modalClose=document.getElementById('modalClose');
+  function openModal(title,html){
+    modalTitle.textContent=title;
+    modalBody.innerHTML=html;
+    modal.classList.add('open');
+    modalClose.focus();
+  }
+  function closeModal(){ modal.classList.remove('open'); }
+  modalClose.addEventListener('click',closeModal);
+  modal.addEventListener('click',function(e){ if(e.target===modal) closeModal(); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeModal(); });
+
+  document.getElementById('authorBtn').addEventListener('click',function(){
+    openModal('作者信息',
+      '<p><strong>陈叙白</strong>，站点安全与合规专栏作者，长期从事 Web 防护、日志审计与权限治理实践，专注把复杂的安全议题整理成可执行的清单。</p>'+
+      '<p>写作方向：站点防御体系、账号安全策略、合规审计流程与事件响应演练。</p>');
+  });
+
+  document.getElementById('reportBtn').addEventListener('click',function(){
+    openModal('举报反馈',
+      '<p>如果你发现本页内容存在事实错误或表述不当，可以填写简要说明提交给我们，我们会尽快核实并修订。</p>'+
+      '<div class="form-row" style="margin-top:.6rem;"><textarea id="reportText" placeholder="请描述需要复核的内容位置与原因"></textarea>'+
+      '<div class="actions"><button class="btn btn-primary" type="button" id="reportSubmit" style="border:0;">提交反馈</button></div></div>');
+    var sub=document.getElementById('reportSubmit');
+    sub.addEventListener('click',function(){
+      var v=document.getElementById('reportText').value.trim();
+      if(!v){ showToast('请先填写反馈说明'); return; }
+      closeModal();
+      showToast('反馈已收到，感谢你的核查');
+    });
+  });
+
+  // 咨询表单
+  var form=document.getElementById('consultForm');
+  var msg=document.getElementById('formMsg');
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    var name=document.getElementById('name').value.trim();
+    var contact=document.getElementById('contact').value.trim();
+    if(!name||!contact){
+      msg.style.color='#b42318';
+      msg.textContent='请填写称呼与联系方式后再提交。';
+      return;
+    }
+    msg.style.color='var(--ok)';
+    msg.textContent='已收到你的咨询，我们会在工作日内基于站点类型给出防护要点建议。';
+    form.reset();
+    showToast('咨询已提交');
+  });
+})();
+</script>
+</body>
+</html>
